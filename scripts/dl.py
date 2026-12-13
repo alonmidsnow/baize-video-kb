@@ -54,10 +54,10 @@ _xhs_py = env_utils.get_venv_python(Path(XHS_DL_REPO) / ".venv")
 XHS_DL_PY = str(_xhs_py) if _xhs_py else os.path.join(XHS_DL_REPO, ".venv", "bin", "python")
 
 DEFAULT_OUT = {
-    "douyin": os.path.expanduser(os.environ.get("MEDIA_DOWNLOAD_OUT_DOUYIN") or os.path.join(HOME, "Downloads", "抖音下载")),
-    "xiaohongshu": os.path.expanduser(os.environ.get("MEDIA_DOWNLOAD_OUT_XHS") or os.path.join(HOME, "Downloads", "小红书下载")),
-    "bilibili": os.path.expanduser(os.environ.get("MEDIA_DOWNLOAD_OUT_BILIBILI") or os.path.join(HOME, "Downloads", "视频下载")),
-    "youtube": os.path.expanduser(os.environ.get("MEDIA_DOWNLOAD_OUT_YOUTUBE") or os.path.join(HOME, "Downloads", "视频下载")),
+    "douyin": os.path.expanduser(os.environ.get("BAIZE_VIDEO_KB_OUT_DOUYIN") or os.environ.get("MEDIA_DOWNLOAD_OUT_DOUYIN") or os.path.join(HOME, "Downloads", "抖音下载")),
+    "xiaohongshu": os.path.expanduser(os.environ.get("BAIZE_VIDEO_KB_OUT_XHS") or os.environ.get("MEDIA_DOWNLOAD_OUT_XHS") or os.path.join(HOME, "Downloads", "小红书下载")),
+    "bilibili": os.path.expanduser(os.environ.get("BAIZE_VIDEO_KB_OUT_BILIBILI") or os.environ.get("MEDIA_DOWNLOAD_OUT_BILIBILI") or os.path.join(HOME, "Downloads", "视频下载")),
+    "youtube": os.path.expanduser(os.environ.get("BAIZE_VIDEO_KB_OUT_YOUTUBE") or os.environ.get("MEDIA_DOWNLOAD_OUT_YOUTUBE") or os.path.join(HOME, "Downloads", "视频下载")),
 }
 
 BROWSER_UA = (
@@ -616,7 +616,7 @@ def download_xhs(urls, out_dir, force=False, cookies_from="chrome", allow_paid_f
             ok.append(item)
         else:
             fix = (
-                "免费通道需小红书 App「分享 → 复制链接」（带 xsec_token）；若坚持用纯裸链，请勿加 --no-paid-fallback 并配置环境变量 TIKHUB_API_KEY（或写入 ~/.config/baize-media-download/keys.env）。"
+                "免费通道需小红书 App「分享 → 复制链接」（带 xsec_token）；若坚持用纯裸链，请勿加 --no-paid-fallback 并配置环境变量 TIKHUB_API_KEY（或写入 ~/.config/baize-video-kb/keys.env）。"
                 if not has_token else
                 "请确认该链接为视频笔记（非纯图文），或从 App 重新复制最新分享链接；也可以运行 ./setup.sh --with-xhs 启用 XHS-Downloader 备用通道。"
             )
@@ -952,7 +952,7 @@ def main():
     ap.add_argument("--ingest", action="store_true", help="一键快捷模式：等价 --transcribe --frames")
     ap.add_argument("--to-vault", action="store_true", help="将转写与元数据自动落盘为知识库 Markdown 笔记并自动刷新索引")
     ap.add_argument("--vault-root", default=None, help="知识库根目录（默认自动探测或 ~/Documents/Obsidian Vault，缺失时自动自建）")
-    ap.add_argument("--vault-dir", default=None, help="自定义收件箱目录（也可用环境变量 MEDIA_DOWNLOAD_VAULT_DIR）")
+    ap.add_argument("--vault-dir", default=None, help="自定义收件箱目录（也可用环境变量 BAIZE_VIDEO_KB_VAULT_DIR）")
     ap.add_argument("--vault-domain", default="", help="可选主领域标签（如 AI / 内容创作 / 效率工具 等任意文本）")
     ap.add_argument("--tags", default="", help="可选知识库标签（逗号分隔，如 AI,工作流,Obsidian）")
     ap.add_argument("--summary", default="", help="可选一句话核心结论（用于知识库索引速查）")
@@ -1082,10 +1082,13 @@ def main():
                     print(f"       🎞 故事板：{os.path.basename(sb['path'])}")
                 vb = it.get("vault") or {}
                 if vb.get("path"):
-                    print(f"       📚 知识库：{vb['path']}（{vb['status']}）")
+                    st_label = "已去重跳过" if vb.get("status") == "duplicate" else vb.get("status", "")
+                    print(f"       📚 知识库：{vb['path']}（{st_label}）")
                     if vb.get("index"):
                         cnt = vb["index"].get("counts") or {}
                         print(f"       🗂 索引已更新（知识卡 {cnt.get('cards', 0)} 张 · 原始资料 {cnt.get('inbox', 0)} 篇）｜快速检索：python3 scripts/kb.py search \"关键词\"")
+                    if vb.get("inbox_warning"):
+                        print(f"       ⚠  {vb['inbox_warning']}")
         for it in d["failed"]:
             print(f"    ❌ {it.get('note_id', '')} {it.get('reason', '')}")
             if it.get("fix"):

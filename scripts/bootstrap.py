@@ -199,7 +199,7 @@ def check_environment(vault_root: str | None = None) -> dict:
 
 def print_check_report(rep: dict):
     log("")
-    log(f"==> 环境与知识库自检（baize-media-download | {rep['os']}）")
+    log(f"==> 环境与知识库自检（baize-video-kb | {rep['os']}）")
 
     log("\n[1. 基础软件]")
     ok_msg(f"python3: {rep['python']['version']}" + (f"（已建 skill .venv）" if rep["python"]["venv"] else ""))
@@ -557,7 +557,7 @@ def init_knowledge_base(vault_root: str | None = None):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="baize-media-download 跨平台自检与一键自建脚本")
+    ap = argparse.ArgumentParser(description="baize-video-kb 跨平台自检与一键自建脚本")
     ap.add_argument("--check", action="store_true", help="仅只读检查本机环境与知识库状态")
     ap.add_argument("--all", action="store_true", help="一键配齐：基础软件 + douyin_js + XHS-Downloader + Whisper + 知识库")
     ap.add_argument("--with-whisper", action="store_true", help="同时安装 Whisper 本地语音转写与模型")

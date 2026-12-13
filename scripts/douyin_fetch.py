@@ -40,7 +40,7 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 MOBILE_UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "
              "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")
-DEFAULT_OUT = os.path.expanduser(os.environ.get("MEDIA_DOWNLOAD_OUT_DOUYIN") or "~/Downloads/抖音下载")
+DEFAULT_OUT = os.path.expanduser(os.environ.get("BAIZE_VIDEO_KB_OUT_DOUYIN") or os.environ.get("MEDIA_DOWNLOAD_OUT_DOUYIN") or "~/Downloads/抖音下载")
 AB = env_utils.find_bin("agent-browser")
 # 抖音抓取的 JS 与 npm 依赖一律放在本 skill 目录内，不引用任何外部项目路径。
 # 换机器 / 打包给别人时，只需 `./setup.sh` 或 `python3 scripts/bootstrap.py` 一次。
@@ -275,7 +275,7 @@ def download_via_js(video_id, out_dir):
 
 
 def download_one(video_id, out_dir, force=False, quality="low"):
-    """quality 只作标记，真正的降码率由 media-download/scripts/dl.py 下载后转码完成。
+    """quality 只作标记，真正的降码率由 baize-video-kb/scripts/dl.py 下载后转码完成。
     抖音网页只暴露一档流，API 也不给播放地址，这里没有可选的码率档。"""
     if not force:
         for f in os.listdir(out_dir):

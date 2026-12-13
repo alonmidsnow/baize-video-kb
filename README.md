@@ -1,10 +1,10 @@
-# baize-media-download
+# baize-video-kb
 
-一个面向内容创作者、效率党与 AI Agent 的**视频统一下载、本地语音转写与个人知识库沉淀工具**（同时提供 CLI 命令行与标准 `SKILL.md`）。
+一个面向内容创作者、效率党与 AI Agent 的**多平台视频下载、本地离线转写与自生长个人知识库工具**（同时提供 CLI 命令行与标准 `SKILL.md`）。
 
-哪怕你是**零基础小白、电脑里还没装任何依赖软件、也没有建过 Obsidian 知识库**，也能一条命令一键配齐环境并自建可检索的个人知识库，跑通完整闭环：
+哪怕你是**零基础小白、电脑里还没装任何依赖软件、也没有建过 Obsidian 知识库**，也能一条命令配齐环境并自建可检索、会持续生长的个人知识库，跑通完整闭环：
 
-> **一键自检补齐环境与知识库 → 丢视频链接自动下载（抖音 / 小红书 / B站 / YouTube / 本地 MP4） → Whisper 本地离线语音转文字 + `3×3` 画面故事板 → 自动落盘知识库 & 提炼结构化知识卡 → 自动维护多层索引 & 毫秒级找知识**
+> **一键自检补齐环境与知识库 → 丢视频链接自动下载（抖音 / 小红书 / B站 / YouTube / 本地 MP4） → Whisper 本地离线转文字 + `3×3` 画面故事板 → 全库去重落盘 → 增量融合知识卡（演进与冲突留痕） → 多层索引秒搜 & 零依赖全库体检**
 
 > 作者：**白泽BAIZE**　抖音 / 小红书：**白泽BAIZE**　协议：**MIT**
 
@@ -16,7 +16,7 @@
 - [二、小白 3 分钟零门槛上手（含无环境自动自建）](#二小白-3-分钟零门槛上手含无环境自动自建)
 - [三、支持的平台与输入形态](#三支持的平台与输入形态)
 - [四、下载通道与自动降级机制](#四下载通道与自动降级机制)
-- [五、自动自建知识库、索引与快速找知识](#五自动自建知识库索引与快速找知识)
+- [五、自生长个人知识库：去重、增量融合、索引与体检](#五自生长个人知识库去重增量融合索引与体检)
 - [六、两种使用方式（AI Agent 对话 / 命令行）](#六两种使用方式ai-agent-对话--命令行)
 - [七、输出产物一览](#七输出产物一览)
 - [八、完整参数与环境变量](#八完整参数与环境变量)
@@ -28,17 +28,22 @@
 
 ## 一、它解决什么问题
 
-日常刷到高价值教程或爆款视频，最常见的 4 个痛点：
+日常刷到高价值教程或爆款视频，最常见的 5 个痛点：
 
 1. **链接太杂、下载折腾**：手机分享文案带一堆乱七八糟的字，小红书网页裸链缺 `xsec_token` 直接 404，抖音短链多层跳转。
 2. **下了只吃灰，过两天全忘**：没有逐字稿、没有画面关键帧，AI 也没法帮你提炼吸收。
-3. **存进文件夹就成“信息坟场”**：几十上百篇笔记堆在一起，没有索引、没有结构化知识卡，想用的时候根本找不到。
-4. **小白配置环境直接劝退**：没装 `ffmpeg` / `Node` / `yt-dlp` / `Whisper` / `Chrome`，装 `pip install Pillow` 遇到 macOS/Ubuntu `externally-managed-environment` 报错，也不知道知识库目录该怎么建。
+3. **存进文件夹就成“信息坟场”**：同类视频越存越多，既没去重也没合并旧卡，几十上百篇堆在一起根本搜不到、用不上。
+4. **知识库越积越脏**：断链、缺 Frontmatter、重复建卡、观点更新后找不到演进记录，维护全靠手动。
+5. **小白配置环境直接劝退**：没装 `ffmpeg` / `Node` / `yt-dlp` / `Whisper` / `Chrome`，装 `pip install Pillow` 遇到 macOS/Ubuntu `externally-managed-environment` 报错，也不知道知识库目录该怎么建。
 
-`baize-media-download` 把整条链路做成了**自包含、自动降级、自动自建**的一体化方案：
+`baize-video-kb` 把整条链路做成了**自包含、自动降级、自生长**的一体化方案：
 
 - **零基础一键自建环境**：运行 `./setup.sh --all`（Windows 运行 `python3 scripts/bootstrap.py --all`），自动补齐基础软件、在独立 `.venv` 装好 Python 依赖（彻底避开 PEP 668 报错）、没装 Chrome/Edge 自动拉取 Chromium、macOS 自动装 `whisper-cpp` + 离线模型（支持国内 `hf-mirror.com` 自动回退）、Linux/Windows 自动装跨平台 `faster-whisper`（免 C++ 编译）。
-- **没有知识库就自动帮你建一套**：首次入库或初始化时，如果本机已有 Obsidian Vault 会自动识别并安全接入（绝不覆盖你原有的总索引与规则）；如果完全没有知识库，会自动在 `~/Documents/Obsidian Vault`（或你指定的任意文件夹）建好「总索引 + 收件箱 + 知识卡 + 检索索引」，**不装 Obsidian 也能直接用**。
+- **没有知识库就自动帮你建一套**：首次入库或初始化时，如果本机已有 Obsidian Vault 会自动识别并安全接入（绝不覆盖你原有的总索引与规则）；如果完全没有知识库，会自动在 `~/Documents/Obsidian Vault`（或你指定的任意文件夹）建好「总索引 + 收件箱 + 知识卡 + 变更日志 + 检索索引」，**不装 Obsidian 也能直接用**。
+- **自生长知识库闭环（去重 + 增量融合 + 体检）**：
+  - **全库去重**：入库前自动跨 `01-收件箱/` 与各领域 `原始资料/` 按作品 ID / URL 去重，杜绝重复收录。
+  - **增量融合优先于孤立新建**：通过 `kb.py append` 向已有同类知识卡追加新实测要点，并显式标注 `演进：`（随时间更新）与 `冲突：`（多源口径分歧双边保留），自动写入只追加的 `变更日志.md`。
+  - **零依赖全库确定性体检**：`kb.py lint` 一键扫描正文断链、缺失 Frontmatter/核心字段、非法枚举、0 出链孤岛卡、过期复核与收件箱积压（>15 篇提醒）。
 - **每次入库自动刷新多层索引，毫秒级找知识**：支持按领域、按标签、按关键词毫秒级检索（`python3 scripts/kb.py search "关键词"`），既能让人在 Obsidian/编辑器里点表格直达，也能让 AI Agent 秒查你之前存过的所有视频干货。
 - **免费优先，失败自动降级**：抖音与小红书各自内置 3 层免费优先通道，并顺带支持 B站 / YouTube；加 `--no-paid-fallback` 可彻底锁死纯免费模式。
 - **本地离线转写 + 黄金前 5 秒故事板**：自动过滤 Whisper 常见幻觉字幕，统计实测语速（字/分）与前 5 秒 / 前 15 秒 / 结尾 12 秒钩子，生成带时间戳角标的 `3×3` 画面故事板。
@@ -53,20 +58,20 @@
 
 ```bash
 # Claude Code
-git clone https://github.com/alonmidsnow/baize-media-download.git ~/.claude/skills/baize-media-download
+git clone https://github.com/alonmidsnow/baize-video-kb.git ~/.claude/skills/baize-video-kb
 
 # Antigravity / Gemini
-git clone https://github.com/alonmidsnow/baize-media-download.git ~/.gemini/config/skills/baize-media-download
+git clone https://github.com/alonmidsnow/baize-video-kb.git ~/.gemini/config/skills/baize-video-kb
 
 # Codex
-git clone https://github.com/alonmidsnow/baize-media-download.git ~/.codex/skills/baize-media-download
+git clone https://github.com/alonmidsnow/baize-video-kb.git ~/.codex/skills/baize-video-kb
 ```
 
 **方式 B：作为普通本地工具使用**
 
 ```bash
-git clone https://github.com/alonmidsnow/baize-media-download.git
-cd baize-media-download
+git clone https://github.com/alonmidsnow/baize-video-kb.git
+cd baize-video-kb
 ```
 
 ### 第 2 步：一键自动配齐软件、模型与知识库
@@ -97,14 +102,17 @@ python scripts/bootstrap.py --all
 ### 第 3 步：丢一条链接试试完整闭环！
 
 ```bash
-# 1. 下载 + 本地语音转写 + 3x3 故事板 + 自动落盘知识库 + 自动刷新索引
+# 1. 下载 + 本地语音转写 + 3x3 故事板 + 去重落盘知识库 + 自动刷新索引与变更日志
 python3 scripts/dl.py "https://v.douyin.com/xxxx/" --ingest --to-vault --vault-domain "AI" --tags "效率,工具"
 
 # 2. 以后随时秒搜你存过的视频知识
 python3 scripts/kb.py search "关键词"
+
+# 3. 随时给知识库做一次零依赖体检（查断链 / 缺字段 / 孤岛卡 / 收件箱积压）
+python3 scripts/kb.py lint
 ```
 
-> 如果你是用 AI Agent（Claude Code / Antigravity / Codex / Cursor / WorkBuddy），装完 Skill 后**甚至不用记任何命令**——直接把链接发给 AI 说「帮我下载转写，有用的提炼成知识卡存进知识库」，AI 会按 `SKILL.md` 先自动体检、缺啥补啥、再帮你下载转写、提炼成卡并更新索引。
+> 如果你是用 AI Agent（Claude Code / Antigravity / Codex / Cursor / WorkBuddy），装完 Skill 后**甚至不用记任何命令**——直接把链接发给 AI 说「帮我下载转写，有用的融合进知识卡存进知识库」，AI 会按 `SKILL.md` 先自动体检、缺啥补啥、再帮你下载转写、查旧卡做增量融合并更新索引。
 
 ---
 
@@ -142,29 +150,30 @@ flowchart LR
     Route -->|"B站 / YouTube"| G1["yt-dlp 通用下载 + 元数据"]
     Route -->|"本地 MP4"| Post
 
-    D4 & X1 & X2 & X3 & G1 --> Post["后处理与知识沉淀 (--ingest / --to-vault)<br/>Whisper 双引擎转写 + 3x3 故事板<br/>→ 知识库落盘 → 自动建索引 & 提炼知识卡"]
+    D4 & X1 & X2 & X3 & G1 --> Post["后处理与自生长知识沉淀 (--ingest / --to-vault)<br/>Whisper 双引擎转写 + 3x3 故事板<br/>→ 全库去重落盘 → 增量融合知识卡 & 自动建索引 & 记变更日志"]
 ```
 
 > **不想产生任何付费调用？** 只要不配置 `TIKHUB_API_KEY`，或在命令后加上 `--no-paid-fallback`，就绝不会发出任何 TikHub 请求。
 
 ---
 
-## 五、自动自建知识库、索引与快速找知识
+## 五、自生长个人知识库：去重、增量融合、索引与体检
 
-这是本工具区别于普通“视频下载脚本”的核心：**不仅帮你存下来，还帮你建好目录、自动维护索引、随时 1 秒找回来。**
+这是本工具区别于普通“视频下载脚本”的核心：**不仅帮你存下来，还帮你建好目录、自动去重、增量演化旧卡、定期体检并随时 1 秒找回来。**
 
 ### 1. 小白无知识库时，自动自建的标准结构
 
-默认创建在 `~/Documents/Obsidian Vault`（可用 `--vault-root` 或环境变量 `MEDIA_DOWNLOAD_VAULT_ROOT` 自定义，也支持无 Obsidian 纯 Markdown 使用）：
+默认创建在 `~/Documents/Obsidian Vault`（可用 `--vault-root` 或环境变量 `BAIZE_VIDEO_KB_VAULT_ROOT` 自定义，也支持无 Obsidian 纯 Markdown 使用）：
 
 ```text
 你的知识库/
 ├── 知识库总索引.md           # 全库总入口：领域统计 + 高频标签 + 最新知识卡 + 最新视频资料（自动维护）
-├── AGENTS.md                 # 轻量 AI Agent 协作规则
-├── 01-收件箱/                # 视频原始语音转写与拆解笔记（原始转写永不覆盖）
+├── AGENTS.md                 # AI Agent 协作规范（含防 Prompt 注入、增量融合优先、演进/冲突留痕五条纪律）
+├── 变更日志.md               # 只追加的知识库维护记录（每次 ingest / card / append 自动留痕）
+├── 01-收件箱/                # 视频原始语音转写与拆解笔记（原始转写永不覆盖；超 15 篇自动提醒分流）
 │   ├── _索引.md              # 自动维护的视频原始资料清单表
 │   └── 抖音-作者-标题-xxxx.md
-├── 02-知识卡/                # 提炼后的结构化可复用知识卡（一句话结论 + 适用场景 + 步骤 + 关联原文）
+├── 02-知识卡/                # 提炼后的结构化可复用知识卡（支持增量融合、演进与冲突双边留痕）
 │   ├── _索引.md              # 自动维护的「按领域速查 + 按标签速查」索引表
 │   └── AI-某个可复用方法.md
 └── .baize-kb-index.json      # 轻量全文检索索引（供 CLI / AI 毫秒级搜索）
@@ -173,8 +182,9 @@ flowchart LR
 > **已有自己的 Obsidian 知识库？完全安全！**
 > - 自动检测本机 Obsidian 现有 Vault（读取 `obsidian.json`）以及已有的多领域结构（例如 `02-内容创作/知识卡/`、`03-AI/知识卡/`）。
 > - **绝不覆盖**你已有的自定义 `知识库总索引.md`、`AGENTS.md` 或自定义 `_索引.md`（若检测到手工索引会自动改写独立文件 `01-收件箱/_视频资料索引.md`；托管区块通过 `<!-- BAIZE_KB_INDEX_START -->` 精确替换，你在标记外手写的内容 100% 保留）。
+> - 若库内已有 `00-系统/自动化/变更日志.md`，变更记录会自动追加到该文件而不重复建第二份。
 
-### 2. 知识库索引、提炼知识卡与毫秒级检索（`scripts/kb.py`）
+### 2. 知识库索引、知识卡增量融合、秒搜与确定性体检（`scripts/kb.py`）
 
 ```bash
 # 1. 初始化 / 自建知识库（可指定任意目录并记住配置）
@@ -184,23 +194,34 @@ python3 scripts/kb.py init --vault-root "~/Documents/我的知识库" --save-con
 python3 scripts/kb.py search "Whisper 幻觉"
 python3 scripts/kb.py search "封面 构图" --domain "内容创作" --type "知识卡"
 
-# 3. 从高价值视频提炼一张结构化「知识卡」（自动建立 [[关联原文]] 双向链接并刷新全部索引）
+# 3. 命中已有同类旧卡时：增量融合（优先于新建重复卡，支持演进与冲突标注）
+python3 scripts/kb.py append "~/Documents/Obsidian Vault/02-知识卡/内容创作-短视频前5秒钩子设计法.md" \
+  --content "- 补充新实测：把结果画面提前到第 0 帧，2 秒留存显著提升" \
+  --evolution "原建议前 3 秒口播抛结论（至 2026-10），现补充画面前置打法" \
+  --conflict "不同垂类对语速上限口径不一（知识类 240 字/分 vs 情绪类 300 字/分），双边保留" \
+  --source-note "01-收件箱/抖音-作者-标题-1234567890"
+
+# 4. 确属全新主题时：创建结构化「知识卡」（自动建立 [[关联原文]] 双向链接、记变更日志并刷新全部索引）
 python3 scripts/kb.py card \
   --title "短视频前5秒钩子设计法" \
   --domain "内容创作" \
-  --summary "前3秒直接抛反常识结论或结果画面，5秒内给出观众留在直播间/视频里的理由" \
+  --summary "前3秒直接抛反常识结论或结果画面，5秒内给出观众留下来的理由" \
   --trigger "写口播开头或优化 2 秒跳出率时" \
   --tags "口播,开头钩子,完播率" \
   --source "抖音" \
   --source-note "01-收件箱/抖音-作者-标题-1234567890" \
   --body "1. 结果前置...\n2. 痛点具象化...\n3. 删掉一切废话开场白"
 
-# 4. 安全更新收件箱笔记的「AI 拆解吸收区」（绝不碰原始转写正文）
+# 5. 安全更新收件箱笔记的「AI 拆解吸收区」（绝不碰原始转写正文）
 python3 scripts/kb.py update-note "~/Documents/Obsidian Vault/01-收件箱/抖音-xxx.md" \
   --domain "AI" --tags "工作流,知识库" --ingest-status "已处理" \
   --notes "- 核心方法：...\n- 可复用步骤：..."
 
-# 5. 查看知识库统计与最近收录 / 手动重建全部索引
+# 6. 零依赖全库确定性体检（断链 / 缺 Frontmatter / 缺核心字段 / 非法枚举 / 孤岛卡 / 过期复核 / 收件箱积压）
+python3 scripts/kb.py lint
+python3 scripts/kb.py lint --json
+
+# 7. 查看知识库统计与最近收录 / 手动重建全部索引
 python3 scripts/kb.py stats
 python3 scripts/kb.py list --limit 15
 python3 scripts/kb.py reindex
@@ -214,10 +235,12 @@ python3 scripts/kb.py reindex
 
 装进 Agent 的 skills 目录后，直接在对话里说人话就行：
 
-- **零基础首次上手**：“把这条视频下载转写，如果有干货就整理成知识卡存进我的知识库，方便我以后查找：`https://v.douyin.com/xxxx/`”
-  - AI 会先自动跑环境体检，缺软件/缺模型/缺知识库就自动补齐，再下载、转写、判断价值、落库、成卡、刷索引。
+- **零基础首次上手**：“把这条视频下载转写，如果有干货就整理进我的知识库，已有同类知识卡就增量合并，方便我以后查找：`https://v.douyin.com/xxxx/`”
+  - AI 会先自动跑环境体检，缺软件/缺模型/缺知识库就自动补齐，再下载、转写、去重落盘、搜旧卡做增量融合（或新建卡）并刷新索引。
 - **随时找回之前存过的知识**：“查一下我知识库里之前存过的关于 AI 提示词 / 封面构图的视频和知识卡”
   - AI 会调用 `kb.py search` 秒速定位卡片与原文链接，直接把方法和原视频地址给你。
+- **知识库体检维护**：“帮我给知识库做个全库体检，看看有没有断链、孤岛卡或收件箱积压”
+  - AI 会调用 `kb.py lint --json` 一次性列出全部问题并按需修复。
 - **拆解画面与开头节奏**：“拉一下这条对标视频，出 `3×3` 故事板和前 5 秒口播，帮我拆开头钩子和切镜：`https://xhslink.com/xxxx`”
 - **补处理本地视频**：“把桌面上这个 `demo.mp4` 转成文字并存进我的知识库”
 
@@ -231,7 +254,7 @@ python3 scripts/dl.py "https://xhslink.com/o/xxxx"
 # 2. 一键拉片备料：下载 + Whisper 本地转写 + 3x3 画面故事板
 python3 scripts/dl.py "<链接>" --ingest
 
-# 3. 一条龙入库并自动建索引：下载 + 转写 + 故事板 + 落盘知识库 + 刷新总索引
+# 3. 一条龙入库并自动建索引：下载 + 转写 + 故事板 + 去重落盘知识库 + 刷新总索引
 python3 scripts/dl.py "<链接>" --ingest --to-vault --vault-domain "AI" --tags "工具,效率"
 
 # 4. 指定自定义知识库根目录入库
@@ -257,8 +280,8 @@ python3 scripts/dl.py "<链接>" --ingest --grid 4x1 --no-paid-fallback --qualit
    - `*.analysis.json`：时长分档、语速（字/分）、前 5 秒 / 前 15 秒 / 结尾 12 秒钩子文本
    - `*_storyboard_3x3.jpg`：自适应横竖屏 `3×3` 画面故事板（前 3 格加密锁定 `0.2s / 2.0s / 4.0s` 黄金开头）
 2. **知识库资产与实时索引**（默认在 `~/Documents/Obsidian Vault/`）：
-   - `01-收件箱/<来源-作者-标题-ID>.md`：带标准 YAML Frontmatter、互动数据、开头收尾速览、原始转写区与 AI 拆解备注区的笔记
-   - `01-收件箱/_索引.md`、`知识库总索引.md`、`.baize-kb-index.json`：同步自动更新，马上就能搜到！
+   - `01-收件箱/<来源-作者-标题-ID>.md`：带标准 YAML Frontmatter（`来源作者` 不与个人版权字段冲突）、互动数据、开头收尾速览、原始转写区与 AI 拆解备注区的笔记；同 ID / 同 URL 自动跳过避免重复
+   - `01-收件箱/_索引.md`、`02-知识卡/_索引.md`、`知识库总索引.md`、`变更日志.md`、`.baize-kb-index.json`：同步自动更新，马上就能搜到！
 
 ---
 
@@ -277,7 +300,7 @@ python3 scripts/dl.py "<链接>" --ingest --grid 4x1 --no-paid-fallback --qualit
 | `--frames`, `-f` | 关闭 | 下载后生成画面拆解故事板 |
 | `--grid` | `3x3` | 故事板格数：`3x3` 或 `4x1` |
 | `--ingest` | 关闭 | 快捷组合，等价 `--transcribe --frames` |
-| `--to-vault` | 关闭 | 自动落盘知识库（无目录自动自建）并自动刷新索引 |
+| `--to-vault` | 关闭 | 自动去重落盘知识库（无目录自动自建）并自动刷新索引与变更日志 |
 | `--vault-root DIR` | 自动探测 / `~/Documents/Obsidian Vault` | 自定义知识库根目录 |
 | `--vault-dir DIR` | `<vault_root>/01-收件箱` | 自定义收件箱子目录 |
 | `--vault-domain TEXT` | 空 | 主领域标签（如 `AI`、`内容创作`） |
@@ -292,13 +315,13 @@ python3 scripts/dl.py "<链接>" --ingest --grid 4x1 --no-paid-fallback --qualit
 
 | 环境变量 | 作用 |
 |---|---|
-| `MEDIA_DOWNLOAD_VAULT_ROOT` | 覆盖默认知识库根目录 |
-| `MEDIA_DOWNLOAD_VAULT_DIR` | 覆盖默认收件箱目录 |
-| `MEDIA_DOWNLOAD_VAULT_FOOTER` | 可选：追加在每篇入库笔记底部的自定义 Markdown 页脚 |
-| `TIKHUB_API_KEY` | 可选末级兜底凭证（也可放进 `~/.config/baize-media-download/keys.env`） |
+| `BAIZE_VIDEO_KB_VAULT_ROOT` | 覆盖默认知识库根目录（兼容旧版 `MEDIA_DOWNLOAD_VAULT_ROOT`） |
+| `BAIZE_VIDEO_KB_VAULT_DIR` | 覆盖默认收件箱目录（兼容旧版 `MEDIA_DOWNLOAD_VAULT_DIR`） |
+| `BAIZE_VIDEO_KB_VAULT_FOOTER` | 可选：追加在每篇入库笔记底部的自定义 Markdown 页脚（兼容旧版 `MEDIA_DOWNLOAD_VAULT_FOOTER`） |
+| `TIKHUB_API_KEY` | 可选末级兜底凭证（也可放进 `~/.config/baize-video-kb/keys.env`） |
 | `WHISPER_MODEL_PATH` | 指定自定义 `ggml-*.bin` 模型路径 |
 | `HF_ENDPOINT` | 自定义 HuggingFace 镜像（默认官方失败时自动回退 `https://hf-mirror.com`） |
-| `MEDIA_DOWNLOAD_OUT_DOUYIN` / `MEDIA_DOWNLOAD_OUT_XHS` | 覆盖默认视频下载目录 |
+| `BAIZE_VIDEO_KB_OUT_DOUYIN` / `BAIZE_VIDEO_KB_OUT_XHS` | 覆盖默认视频下载目录（兼容旧版 `MEDIA_DOWNLOAD_OUT_*`） |
 | `DOUYIN_BROWSER_PROFILE` | 自定义 Playwright 持久化浏览器目录 |
 
 ---
@@ -306,17 +329,17 @@ python3 scripts/dl.py "<链接>" --ingest --grid 4x1 --no-paid-fallback --qualit
 ## 九、目录结构
 
 ```text
-baize-media-download/
+baize-video-kb/
 ├── README.md                          # 项目文档
-├── SKILL.md                           # 标准 AI Agent Skill 指令（含 Step 0 自检自建 + 知识库闭环）
+├── SKILL.md                           # 标准 AI Agent Skill 指令（含自检自建 + 自生长知识库闭环 + 全库体检）
 ├── LICENSE                            # MIT License
 ├── setup.sh                           # macOS / Linux 一键安装、自建与体检入口
 └── scripts/
     ├── env_utils.py                   # 共享环境探测、PATH 自动补齐、Obsidian Vault 识别与配置管理
     ├── bootstrap.py                   # 跨平台环境自检与一键自建引擎（macOS / Linux / Windows）
-    ├── kb.py                          # 知识库自建、多层索引自动维护、知识卡创建与毫秒级检索引擎
+    ├── kb.py                          # 自生长知识库核心：自建 / 去重 / 知识卡新建与增量融合 / 变更日志 / 索引秒搜 / 确定性体检
     ├── dl.py                          # 统一入口：多平台链接解析 → 降级下载 → 压缩 → 后处理编排
-    ├── post_process.py                # 后处理引擎：双引擎 Whisper 转写 + 3x3/4x1 故事板 + 入库建索引
+    ├── post_process.py                # 后处理引擎：双引擎 Whisper 转写 + 3x3/4x1 故事板 + 去重落盘建索引
     ├── douyin_fetch.py                # 抖音下载核心（douyin_js 优先，agent-browser 兜底）
     ├── douyin_js/                     # 抖音 Playwright 模块（Chrome → Edge → Chromium 自动降级）
     └── xhs_downloader/                # （git 忽略）可选 ./setup.sh --with-xhs 拉取的 XHS-Downloader

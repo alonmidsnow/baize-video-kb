@@ -6,7 +6,7 @@ from __future__ import annotations
 
 解决小白和 GUI AI Agent 常见的 4 个环境坑：
 1. GUI 启动的子进程 PATH 往往缺少 /opt/homebrew/bin、/usr/local/bin、~/.local/bin 或本 skill 的 .venv/bin
-2. 记住用户自定义知识库根目录（~/.config/baize-media-download/config.json）
+2. 记住用户自定义知识库根目录（~/.config/baize-video-kb/config.json）
 3. 自动探测本机已有的 Obsidian Vault，或安全回退到默认目录 ~/Documents/Obsidian Vault
 4. 跨平台识别系统浏览器（Chrome / Edge / Chromium）与 Python 虚拟环境路径
 """
@@ -21,7 +21,8 @@ import sys
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = SKILL_ROOT / "scripts"
 SKILL_VENV_DIR = SKILL_ROOT / ".venv"
-CONFIG_DIR = Path.home() / ".config" / "baize-media-download"
+CONFIG_DIR = Path.home() / ".config" / "baize-video-kb"
+LEGACY_CONFIG_DIR = Path.home() / ".config" / "baize-media-download"
 CONFIG_FILE = CONFIG_DIR / "config.json"
 DEFAULT_VAULT_ROOT = Path.home() / "Documents" / "Obsidian Vault"
 DEFAULT_WHISPER_MODELS_DIR = Path(
@@ -170,13 +171,14 @@ def find_browser() -> dict:
 
 
 def load_config() -> dict:
-    if CONFIG_FILE.is_file():
-        try:
-            data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                return data
-        except (OSError, ValueError):
-            pass
+    for cfg_path in (CONFIG_FILE, LEGACY_CONFIG_DIR / "config.json"):
+        if cfg_path.is_file():
+            try:
+                data = json.loads(cfg_path.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    return data
+            except (OSError, ValueError):
+                pass
     return {}
 
 
@@ -258,8 +260,8 @@ def resolve_vault_paths(
     统一解析 (vault_root, inbox_dir)。
     优先级：
       1. 命令行显式 --vault-root / --vault-dir
-      2. 环境变量 MEDIA_DOWNLOAD_VAULT_ROOT / MEDIA_DOWNLOAD_VAULT_DIR
-      3. 用户配置文件 ~/.config/baize-media-download/config.json
+      2. 环境变量 BAIZE_VIDEO_KB_VAULT_ROOT / DIR（兼容旧版 MEDIA_DOWNLOAD_VAULT_ROOT / DIR）
+      3. 用户配置文件 ~/.config/baize-video-kb/config.json（兼容旧版配置）
       4. 已存在的 ~/Documents/Obsidian Vault
       5. 本机 Obsidian 应用最近打开的 Vault
       6. 默认新建路径 ~/Documents/Obsidian Vault（收件箱：01-收件箱）
@@ -277,8 +279,8 @@ def resolve_vault_paths(
         root = infer_vault_root_from_inbox(inbox)
         return root, inbox
 
-    env_root = (os.environ.get("MEDIA_DOWNLOAD_VAULT_ROOT") or "").strip()
-    env_dir = (os.environ.get("MEDIA_DOWNLOAD_VAULT_DIR") or "").strip()
+    env_root = (os.environ.get("BAIZE_VIDEO_KB_VAULT_ROOT") or os.environ.get("MEDIA_DOWNLOAD_VAULT_ROOT") or "").strip()
+    env_dir = (os.environ.get("BAIZE_VIDEO_KB_VAULT_DIR") or os.environ.get("MEDIA_DOWNLOAD_VAULT_DIR") or "").strip()
     if env_root:
         root = Path(env_root).expanduser().resolve()
         inbox = Path(env_dir).expanduser().resolve() if env_dir else (root / inbox_name)
@@ -315,8 +317,7 @@ def load_tikhub_key() -> str:
     import re
     for keys_env in (
         CONFIG_DIR / "keys.env",
-        Path.home() / ".config" / "media-download" / "keys.env",
-        Path.home() / ".config" / "creator" / "keys.env",
+        LEGACY_CONFIG_DIR / "keys.env",
     ):
         if keys_env.is_file():
             for line in keys_env.read_text(encoding="utf-8", errors="ignore").splitlines():

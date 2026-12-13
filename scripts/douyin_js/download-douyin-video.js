@@ -21,7 +21,7 @@ if (process.platform !== 'win32') {
 
 const profileDir =
   process.env.DOUYIN_BROWSER_PROFILE ||
-  path.join(os.homedir(), '.local/share/baize-media-download/douyin-browser-profile');
+  path.join(os.homedir(), '.local/share/baize-video-kb/douyin-browser-profile');
 
 async function launchBrowserContext() {
   fs.mkdirSync(profileDir, { recursive: true, mode: 0o700 });

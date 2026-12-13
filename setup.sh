@@ -31,7 +31,7 @@ usage() {
 环境变量（可选）:
   HF_ENDPOINT                自定义 HuggingFace 镜像地址（国内网络可设为 https://hf-mirror.com，默认失败会自动回退）
   WHISPER_MODELS_DIR         自定义 Whisper 模型存放目录（默认 ~/.local/share/whisper/models）
-  MEDIA_DOWNLOAD_VAULT_ROOT  自定义知识库根目录
+  BAIZE_VIDEO_KB_VAULT_ROOT  自定义知识库根目录（兼容旧版 MEDIA_DOWNLOAD_VAULT_ROOT）
 EOF
 }
 
