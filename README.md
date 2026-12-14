@@ -334,6 +334,7 @@ baize-video-kb/
 ├── SKILL.md                           # 标准 AI Agent Skill 指令（含自检自建 + 自生长知识库闭环 + 全库体检）
 ├── LICENSE                            # MIT License
 ├── setup.sh                           # macOS / Linux 一键安装、自建与体检入口
+├── starter-kit/                       # 极简开箱知识库模板套装（AGENTS.md / 场景总索引 / 4块骨头卡片示范 / 1页执行热卡 / 踩坑账本 / 选题花园 / 复利Skill）
 └── scripts/
     ├── env_utils.py                   # 共享环境探测、PATH 自动补齐、Obsidian Vault 识别与配置管理
     ├── bootstrap.py                   # 跨平台环境自检与一键自建引擎（macOS / Linux / Windows）
